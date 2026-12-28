@@ -23,15 +23,16 @@ public class JournalEntryController {
         return journalEntries.get(id);
     }
 
-    @PostMapping
-    public JournalEntry createEntry(@RequestBody JournalEntry entry){
-        journalEntries.put(entry.getId(), entry);
+    @PostMapping("{id}")
+    public JournalEntry createEntry(@PathVariable Long id, @RequestBody JournalEntry entry){
+        journalEntries.put(id, entry);
         return entry;
     }
 
-    @PutMapping("find/{id}")
+    @PutMapping("update/{id}")
     public JournalEntry updateEntry(@PathVariable Long id, @RequestBody JournalEntry entry){
-        return journalEntries.put(id, entry);
+        journalEntries.put(id, entry);
+        return entry;
     }
 
     @DeleteMapping("deleteall")
@@ -42,7 +43,6 @@ public class JournalEntryController {
 
     @DeleteMapping("find/{id}")
     public boolean deleteById(@PathVariable Long id){
-        journalEntries.remove(id);
-        return true;
+        return journalEntries.remove(id) != null;
     }
 }
