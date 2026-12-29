@@ -28,19 +28,12 @@ public class JournalEntryController {
     @PostMapping
     public JournalEntry createEntry(@RequestBody JournalEntry entry){
         entry.setDate(new Date());
-        return journalEntryService.SaveEntry(entry);
+        return journalEntryService.saveEntry(entry);
     }
 
-    @PutMapping("find/{id}")
-    public JournalEntry updateEntry(@PathVariable ObjectId id, @RequestBody JournalEntry newEntry){
-        JournalEntry oldEntry = findById(id);
-        if(oldEntry != null){
-//            oldEntry.setTitle((newEntry.getTitle() != null && !newEntry.getTitle().isEmpty()) ? newEntry.getTitle() : oldEntry.getTitle());
-            if (newEntry.getTitle() != null && !newEntry.getTitle().isEmpty()) oldEntry.setTitle(newEntry.getTitle());
-            if(newEntry.getContent() != null && !newEntry.getContent().isEmpty()) oldEntry.setContent(newEntry.getContent());
-            return journalEntryService.SaveEntry(oldEntry);
-        }
-        return null;
+    @PutMapping("update/{id}")
+    public JournalEntry updateEntry(@PathVariable ObjectId id, @RequestBody JournalEntry entry){
+        return journalEntryService.updateEntry(id, entry);
     }
 
     @DeleteMapping("deleteall")
@@ -49,7 +42,7 @@ public class JournalEntryController {
         return true;
     }
 
-    @DeleteMapping("find/{id}")
+    @DeleteMapping("delete/{id}")
     public boolean deleteById(@PathVariable ObjectId id){
         journalEntryService.deleteByID(id);
         return true;

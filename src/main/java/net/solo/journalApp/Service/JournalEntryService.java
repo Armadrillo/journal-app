@@ -23,8 +23,18 @@ public class JournalEntryService {
         return journalEntryRepository.findById(id);
     }
 
-    public JournalEntry SaveEntry(JournalEntry journalEntry){
+    public JournalEntry saveEntry(JournalEntry journalEntry){
         return journalEntryRepository.save(journalEntry);
+    }
+
+    public JournalEntry updateEntry(ObjectId id, JournalEntry newEntry){
+        Optional<JournalEntry> oldEntry = findByID(id);
+        if(oldEntry.isPresent()){
+            if(newEntry.getTitle() != null && !newEntry.getTitle().isEmpty()) oldEntry.get().setTitle(newEntry.getTitle());
+            if(newEntry.getContent() != null && !newEntry.getContent().isEmpty()) oldEntry.get().setContent(newEntry.getContent());
+            return journalEntryRepository.save(oldEntry.get());
+        }
+        return null;
     }
 
     public boolean deleteByID(ObjectId id){
