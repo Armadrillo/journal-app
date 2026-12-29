@@ -1,11 +1,22 @@
 package net.solo.journalApp.Entity;
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import org.bson.types.ObjectId;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+import java.util.Date;
+
+@JsonPropertyOrder({"id", "title", "content", "date"})
+@Document(collection = "journal_entries")
 public class JournalEntry {
-    private Long id;
+    @Id
+    private ObjectId id;
 
     private String title;
 
     private String content;
+
+    private Date date;
 
     public String getTitle() {
         return title;
@@ -15,11 +26,11 @@ public class JournalEntry {
         this.title = title;
     }
 
-    public Long getId() {
+    public ObjectId getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(ObjectId id) {
         this.id = id;
     }
 
@@ -29,5 +40,13 @@ public class JournalEntry {
 
     public void setContent(String content) {
         this.content = content;
+    }
+
+    public Date getDate() {
+        return date;
+    }
+
+    public void setDate(Date date) {
+        this.date = date;
     }
 }

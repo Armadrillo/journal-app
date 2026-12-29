@@ -1,48 +1,57 @@
 package net.solo.journalApp.Controller;
 
 import net.solo.journalApp.Entity.JournalEntry;
+import net.solo.journalApp.Service.JournalEntryService;
+import org.bson.types.ObjectId;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Date;
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("journal")
 public class JournalEntryController {
-    private Map<Long, JournalEntry> journalEntries = new HashMap<>();
+    @Autowired
+    private JournalEntryService journalEntryService;
 
     @GetMapping
-    public List <JournalEntry> getAll(){
-        return new ArrayList<>(journalEntries.values());
+    public List <JournalEntry> getAllEntries(){
+        return journalEntryService.getAllEntries();
     }
 
     @GetMapping("find/{id}")
-    public JournalEntry findById(@PathVariable Long id){
-        return journalEntries.get(id);
+    public JournalEntry findById(@PathVariable ObjectId id){
+        return journalEntryService.findByID(id).orElse(null);
     }
 
-    @PostMapping("{id}")
-    public JournalEntry createEntry(@PathVariable Long id, @RequestBody JournalEntry entry){
-        journalEntries.put(id, entry);
-        return entry;
+    @PostMapping
+    public JournalEntry createEntry(@RequestBody JournalEntry entry){
+        entry.setDate(new Date());
+        return journalEntryService.SaveEntry(entry);
     }
 
-    @PutMapping("update/{id}")
-    public JournalEntry updateEntry(@PathVariable Long id, @RequestBody JournalEntry entry){
-        journalEntries.put(id, entry);
-        return entry;
+    @PutMapping("find/{id}")
+    public JournalEntry updateEntry(@PathVariable ObjectId id, @RequestBody JournalEntry newEntry){
+        JournalEntry oldEntry = findById(id);
+        if(oldEntry != null){
+//            oldEntry.setTitle((newEntry.getTitle() != null && !newEntry.getTitle().isEmpty()) ? newEntry.getTitle() : oldEntry.getTitle());
+            if (newEntry.getTitle() != null && !newEntry.getTitle().isEmpty()) oldEntry.setTitle(newEntry.getTitle());
+            if(newEntry.getContent() != null && !newEntry.getContent().isEmpty()) oldEntry.setContent(newEntry.getContent());
+            return journalEntryService.SaveEntry(oldEntry);
+        }
+        return null;
     }
 
     @DeleteMapping("deleteall")
     public boolean deleteAll(){
-        journalEntries.clear();
+        journalEntryService.deleteAll();
         return true;
     }
 
     @DeleteMapping("find/{id}")
-    public boolean deleteById(@PathVariable Long id){
-        return journalEntries.remove(id) != null;
+    public boolean deleteById(@PathVariable ObjectId id){
+        journalEntryService.deleteByID(id);
+        return true;
     }
 }
