@@ -4,10 +4,14 @@ import net.solo.journalApp.Entity.JournalEntry;
 import net.solo.journalApp.Service.JournalEntryService;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("journal")
@@ -21,30 +25,34 @@ public class JournalEntryController {
     }
 
     @GetMapping("find/{id}")
-    public JournalEntry findById(@PathVariable ObjectId id){
-        return journalEntryService.findByID(id).orElse(null);
+    public ResponseEntity<JournalEntry> findById(@PathVariable ObjectId id){
+        Optional<JournalEntry> journalEntry = journalEntryService.findByID(id);
+        return journalEntry
+                .map(entry -> new ResponseEntity<>(entry, HttpStatus.OK))
+                .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
 
     @PostMapping
-    public JournalEntry createEntry(@RequestBody JournalEntry entry){
-        entry.setDate(new Date());
-        return journalEntryService.saveEntry(entry);
+    public ResponseEntity<JournalEntry> createEntry(@RequestBody JournalEntry entry){
+        return new ResponseEntity<>(journalEntryService.saveEntry(entry), HttpStatus.CREATED);
     }
 
     @PutMapping("update/{id}")
-    public JournalEntry updateEntry(@PathVariable ObjectId id, @RequestBody JournalEntry entry){
-        return journalEntryService.updateEntry(id, entry);
+    public ResponseEntity<JournalEntry> updateEntry(@PathVariable ObjectId id, @RequestBody JournalEntry entry){
+        JournalEntry journalEntry = journalEntryService.updateEntry(id, entry);
+        if(journalEntry == null) return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        return new ResponseEntity<>(journalEntry, HttpStatus.OK);
     }
 
     @DeleteMapping("deleteall")
-    public boolean deleteAll(){
+    public ResponseEntity<?> deleteAll(){
         journalEntryService.deleteAll();
-        return true;
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
     @DeleteMapping("delete/{id}")
-    public boolean deleteById(@PathVariable ObjectId id){
+    public ResponseEntity<?> deleteById(@PathVariable ObjectId id){
         journalEntryService.deleteByID(id);
-        return true;
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 }
