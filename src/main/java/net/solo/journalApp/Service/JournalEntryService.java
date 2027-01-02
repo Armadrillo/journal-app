@@ -5,14 +5,14 @@ import net.solo.journalApp.Repository.JournalEntryRepository;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
-@Component
+@Service
 public class JournalEntryService {
-
     @Autowired
     private JournalEntryRepository journalEntryRepository;
 
@@ -39,14 +39,12 @@ public class JournalEntryService {
         return null;
     }
 
-    public boolean deleteByID(ObjectId id){
+    public void deleteByID(ObjectId id){
         journalEntryRepository.deleteById(id);
-        return true;
     }
 
-    public boolean deleteAll(){
+    public void deleteAll(){
         journalEntryRepository.deleteAll();
-        return true;
     }
 }
 //controller => service => repository
